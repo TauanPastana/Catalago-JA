@@ -23,7 +23,7 @@ from django.conf.urls.static import static
 urlpatterns = [
 
     path('admin/', admin.site.urls),
-    path('api/v1', include('loja.urls', namespace='loja') )
+    path('api/v1/', include('loja.urls', namespace='loja') )
 ]
 
 if settings.DEBUG:
