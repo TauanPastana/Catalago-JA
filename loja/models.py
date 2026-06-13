@@ -56,10 +56,7 @@ class ProductType(models.Model):
         return self.name
 
 class Product(models.Model):
-    """
-    Produto principal da loja.
-    É o que aparece na vitrine e na página de detalhes.
-    """
+    
     category = models.ForeignKey(
         Category,
         related_name="products",

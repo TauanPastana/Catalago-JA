@@ -28,12 +28,17 @@ SECRET_KEY = os.getenv('SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    'localhost',
+    '127.0.0.1',
+    '192.168.1.24',
+]
 
 
 # Application definition
 
 INSTALLED_APPS = [
+    'jazzmin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -60,7 +65,10 @@ MIDDLEWARE = [
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:8080",
     "http://127.0.0.1:8080",
-    "http://127.0.0.1:5500"
+    "http://127.0.0.1:5500",
+    "http://192.168.1.24:8000",
+    "http://192.168.1.24:5500", 
+    
 ]
 
 
@@ -112,6 +120,32 @@ AUTH_PASSWORD_VALIDATORS = [
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
 ]
+
+# admin-interface
+JAZZMIN_SETTINGS = {
+    # título da admin
+    "title": "Sua Loja - Admin",
+    
+    # logo (opcional)
+    "site_logo": "media/products/logo.svg",
+    
+    # ícone
+    "icon": "fas fa-store",
+    
+    # cor do tema
+    "color_primary": "#04b497",
+    
+    # texto
+    "search_model": ["loja.product", "loja.category"],
+    
+    # ordem dos models
+    "order_with_respect_to": ["loja", "auth"],
+}
+
+JAZZMIN_WIDGET_STYLE = {
+    "fx": "round",
+    "color": "primary",
+}
 
 
 # Internationalization
