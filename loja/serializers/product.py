@@ -19,11 +19,12 @@ class ProductSerializer(serializers.ModelSerializer):
     # Retorna nomes, não IDs
     available_sizes = SizeSerializer(many=True, read_only=True)
     available_colors = ColorSerializer(many=True, read_only=True)
+    category = serializers.CharField(source='category.slug', read_only=True)
 
     class Meta:
         model = Product
         fields = [
-            'id', 'name', 'slug', 'description', 'price',
+            'id', 'name', 'slug', 'description','category', 'price',
             'available_colors', 'available_sizes',
             'is_active', 'is_featured', 'created_at',
             'images'
