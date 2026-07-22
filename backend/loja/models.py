@@ -49,7 +49,7 @@ class Size(models.Model):
         return self.name
     
 class ProductType(models.Model):
-    name = models.CharField(max_length=100, unique=True)  # Casaco, Calça, Bermuda, Short
+    name = models.CharField(max_length=100, unique=True)  
     slug = models.SlugField(unique=True)
 
     def __str__(self):

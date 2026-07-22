@@ -2,11 +2,13 @@
 from rest_framework import serializers
 from ..models import Product, Size, Color
 from .product_image import ProductImageSerializer
+from .producttype import ProductTypeSerializer
+from .category import CategorySerializer
 
 class SizeSerializer(serializers.ModelSerializer):
     class Meta:
         model = Size
-        fields = ['id', 'name']
+        fields = ['name']
 
 class ColorSerializer(serializers.ModelSerializer):
     class Meta:
@@ -19,12 +21,13 @@ class ProductSerializer(serializers.ModelSerializer):
     # Retorna nomes, não IDs
     available_sizes = SizeSerializer(many=True, read_only=True)
     available_colors = ColorSerializer(many=True, read_only=True)
-    category = serializers.CharField(source='category.slug', read_only=True)
+    category = CategorySerializer( read_only=True)
+    productype = ProductTypeSerializer( read_only=True)
 
     class Meta:
         model = Product
         fields = [
-            'id', 'name', 'slug', 'description','category', 'price',
+            'id', 'name', 'slug', 'description','category','productype', 'price',
             'available_colors', 'available_sizes',
             'is_active', 'is_featured', 'created_at',
             'images'

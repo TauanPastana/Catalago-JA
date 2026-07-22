@@ -5,4 +5,4 @@ from ..models import ProductImage
 class ProductImageSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProductImage
-        fields = ["id", "image", "alt_text", "is_main", "order"]
+        fields = ["image", "is_main", "order"]
