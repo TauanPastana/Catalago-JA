@@ -56,8 +56,7 @@ MIDDLEWARE = [
 
 CORS_ALLOWED_ORIGINS = [
     "http://0.0.0.0:8080",
-    "http://127.0.0.1:5500",
-    "http://192.168.1.24:5500", 
+    "http://127.0.0.1:8080"
     
 ]
 
@@ -156,10 +155,14 @@ from pathlib import Path
 import os
 
 STATIC_URL = "/static/"
-STATIC_ROOT = BASE_DIR.parent / "staticfiles"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STATICFILES_DIRS = [
+    BASE_DIR / "static",
+]
 
 MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR.parent / "media"
+MEDIA_ROOT = BASE_DIR / "media"
 
 # No final do settings.py
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

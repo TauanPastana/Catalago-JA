@@ -21,7 +21,7 @@ async function fetchProducts() {
  * @returns {Promise<Array>}
  */
 async function fetchCategories() {
-  const response = await fetch(`${CONFIG.API_BASE}/categoria`);
+  const response = await fetch(`${CONFIG.API_BASE}/categorias`);
   if (!response.ok) {
     throw new Error(`Erro ao buscar categorias: ${response.status}`);
   }

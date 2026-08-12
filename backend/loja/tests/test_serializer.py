@@ -11,7 +11,7 @@ class Status_okTest(APITestCase):
         self.assertEqual(resquest.status_code, 200)
 
     def test_statusokCategory(self):
-        resquest = self.client.get("/api/v1/categoria")
+        resquest = self.client.get("/api/v1/categorias")
         self.assertEqual(resquest.status_code, 200)
 
     def test_statusokNewsProducts(self):

@@ -65,7 +65,7 @@ function renderHeader() {
     <div class="header__inner container">
       
       <a href="#/" class="header__logo" aria-label="Ir para o catálogo">
-        <img src="http://127.0.0.1:8000/media/products/logo.svg" alt="${CONFIG.STORE_NAME}" style="width: 60px; height: 50px; object-fit: contain; border-radius: 12px;">
+        <img src="http://127.0.0.1:8000/static/admin/img/logo.svg" alt="${CONFIG.STORE_NAME}" style="width: 60px; height: 50px; object-fit: contain; border-radius: 12px;">
 
       </a>
       

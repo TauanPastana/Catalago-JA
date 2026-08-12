@@ -1,4 +1,5 @@
 from django.db import models
+import os
 
 
 
@@ -105,26 +106,23 @@ class Product(models.Model):
     def __str__(self):
         return self.name
 
+def product_image_path(instance, filename):
+    ext = filename.split('.')[-1]
+    product_name = instance.product.name.replace(" ", "_").lower()
+    number = instance.order if instance.order is not None else 0
+    return f"products/{product_name}_{number}.{ext}"
+
 
 class ProductImage(models.Model):
-    """
-    Imagens do produto (galeria).
-    """
     product = models.ForeignKey(
         Product,
         related_name="images",
         on_delete=models.CASCADE,
     )
-    image = models.ImageField(upload_to="products/")
+    image = models.ImageField(upload_to=product_image_path)
     alt_text = models.CharField(max_length=255, blank=True)
-    is_main = models.BooleanField(
-        default=False,
-        help_text="Imagem principal para a vitrine",
-    )
-    order = models.PositiveIntegerField(
-        default=0,
-        help_text="Ordem de exibição na galeria",
-    )
+    is_main = models.BooleanField(default=False)
+    order = models.PositiveIntegerField(default=0)
 
     class Meta:
         verbose_name = "Imagem do produto"

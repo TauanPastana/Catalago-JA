@@ -4,7 +4,7 @@ from .views import CategoryAPIview, BrandAPIview, ProductAPIview, NewsProductAPI
 app_name = 'loja'
 
 urlpatterns = [
-    path('categoria', CategoryAPIview.as_view(), name="categoria" ),
+    path('categorias', CategoryAPIview.as_view(), name="categoria" ),
     path('marcas', BrandAPIview.as_view(), name='marcas'),
     path('produtos', ProductAPIview.as_view(), name='produtos'),
     path('produtos/novidades', NewsProductAPIview.as_view(), name='NewsProdutos'),
