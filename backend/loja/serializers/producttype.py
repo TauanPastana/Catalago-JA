@@ -1,8 +1,8 @@
 from rest_framework import serializers
-from loja.models import ProductType
+from loja.models import TipoProduto
 
 class ProductTypeSerializer(serializers.ModelSerializer):
 
     class Meta:
-        model = ProductType
+        model = TipoProduto
         fields = ('name', 'slug')

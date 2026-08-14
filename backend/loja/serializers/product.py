@@ -1,6 +1,6 @@
 # serializers/product.py
 from rest_framework import serializers
-from ..models import Product, Size, Color
+from ..models import Produto, Size, Cor
 from .product_image import ProductImageSerializer
 from .producttype import ProductTypeSerializer
 from .category import CategorySerializer
@@ -12,7 +12,7 @@ class SizeSerializer(serializers.ModelSerializer):
 
 class ColorSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Color
+        model = Cor
         fields = ['name', 'hex']
 
 class ProductSerializer(serializers.ModelSerializer):
@@ -25,7 +25,7 @@ class ProductSerializer(serializers.ModelSerializer):
     productype = ProductTypeSerializer( read_only=True)
 
     class Meta:
-        model = Product
+        model = Produto
         fields = [
             'id', 'name', 'slug', 'description','category','productype', 'price',
             'available_colors', 'available_sizes',

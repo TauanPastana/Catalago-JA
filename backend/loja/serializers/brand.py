@@ -1,7 +1,7 @@
 from rest_framework import serializers
-from loja.models import Brand
+from loja.models import Marca
 class BrandSerializer(serializers.ModelSerializer):
 
     class Meta:
-        model = Brand
+        model = Marca
         fields = ('name', 'slug')

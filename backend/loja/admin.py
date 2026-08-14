@@ -3,18 +3,18 @@ from django.contrib import admin
 from django.utils.safestring import mark_safe  # IMPORTANTE
 
 from .models import (
-    Category,
-    Brand,
-    Product,
-    ProductImage,
-    Color,
+    Categoria,
+    Marca,
+    Produto,
+    ImagemProduto,
+    Cor,
     Size,
-    ProductType,
+    TipoProduto,
 )
 
 
 class ProductImageInline(admin.TabularInline):
-    model = ProductImage
+    model = ImagemProduto
     extra = 1
     readonly_fields = ("image_preview",)  # campo só leitura
     fields = ("image", "image_preview", "alt_text", "is_main", "order")  # ordem das colunas
@@ -29,19 +29,19 @@ class ProductImageInline(admin.TabularInline):
     image_preview.short_description = "Preview"  # título da coluna no admin
 
 
-@admin.register(Category)
+@admin.register(Categoria)
 class CategoryAdmin(admin.ModelAdmin):
     list_display = ("name", "slug")
     prepopulated_fields = {"slug": ("name",)}
 
 
-@admin.register(Brand)
+@admin.register(Marca)
 class BrandAdmin(admin.ModelAdmin):
     list_display = ("name", "slug")
     prepopulated_fields = {"slug": ("name",)}
 
 
-@admin.register(Product)
+@admin.register(Produto)
 class ProductAdmin(admin.ModelAdmin):
     list_display = (
         "name",
@@ -58,7 +58,7 @@ class ProductAdmin(admin.ModelAdmin):
     inlines = [ProductImageInline]
 
 
-@admin.register(Color)
+@admin.register(Cor)
 class ColorAdmin(admin.ModelAdmin):
     list_display = ("name", "hex")
 
@@ -68,7 +68,7 @@ class SizeAdmin(admin.ModelAdmin):
     list_display = ["name"]
 
 
-@admin.register(ProductType)
+@admin.register(TipoProduto)
 class ProductTypeAdmin(admin.ModelAdmin):
     list_display = ["name"]
     prepopulated_fields = {"slug": ("name",)}

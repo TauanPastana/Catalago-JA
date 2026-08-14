@@ -3,14 +3,14 @@ from rest_framework.response import Response
 
 
 from loja.serializers import ProductSerializer
-from loja.models import Product
+from loja.models import Produto
 
 class ProductAPIview(APIView):
     def get(self, request):
         category = request.query_params.get('category')
         brand = request.query_params.get('brand')
 
-        produtos = Product.objects.all()
+        produtos = Produto.objects.all()
 
         if category and category != 'all':
             produtos = produtos.filter(category__slug=category)
@@ -27,6 +27,6 @@ class ProductAPIview(APIView):
 
 class NewsProductAPIview(APIView):
     def get(self, request):
-        produtos = Product.objects.filter(is_active=True).order_by('-created_at')[:10].prefetch_related('images')
+        produtos = Produto.objects.filter(is_active=True).order_by('-created_at')[:10].prefetch_related('images')
         serializer = ProductSerializer(produtos, many=True)
         return Response(serializer.data)

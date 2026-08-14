@@ -3,7 +3,7 @@ import os
 
 
 
-class Category(models.Model):
+class Categoria(models.Model):
     """
     Ex.: Masculino, Feminino, Infantil.
     Usada para filtros e organização da vitrine.
@@ -20,7 +20,7 @@ class Category(models.Model):
         return self.name
 
 
-class Brand(models.Model):
+class Marca(models.Model):
     """
     Marca da roupa (Nike, Adidas, KingDog.).
     Também entra nos filtros da vitrine.
@@ -36,7 +36,7 @@ class Brand(models.Model):
     def __str__(self):
         return self.name
 
-class Color(models.Model):
+class Cor(models.Model):
     name = models.CharField(max_length=100, unique=True)
     hex = models.CharField(max_length=7)
 
@@ -49,29 +49,29 @@ class Size(models.Model):
     def __str__(self):
         return self.name
     
-class ProductType(models.Model):
+class TipoProduto(models.Model):
     name = models.CharField(max_length=100, unique=True)  
     slug = models.SlugField(unique=True)
 
     def __str__(self):
         return self.name
 
-class Product(models.Model):
+class Produto(models.Model):
     
     category = models.ForeignKey(
-        Category,
+        Categoria,
         related_name="products",
         on_delete=models.PROTECT,
     )
     brand = models.ForeignKey(
-        Brand,
+        Marca,
         related_name="products",
         on_delete=models.PROTECT,
         null=True,
         blank=True,
     )
 
-    productype = models.ForeignKey(ProductType, related_name="products", on_delete=models.PROTECT)
+    productype = models.ForeignKey(TipoProduto, related_name="products", on_delete=models.PROTECT)
 
     name = models.CharField(max_length=200)
     slug = models.SlugField(max_length=220, unique=True)
@@ -81,7 +81,7 @@ class Product(models.Model):
     price = models.DecimalField(max_digits=10, decimal_places=2)
 
     # Cores e tamanhos disponíveis para exibição/filtro (sem estoque por combinação)
-    available_colors = models.ManyToManyField(Color, related_name="products")
+    available_colors = models.ManyToManyField(Cor, related_name="products")
 
     available_sizes = models.ManyToManyField(Size, related_name='products')
 
@@ -113,9 +113,9 @@ def product_image_path(instance, filename):
     return f"products/{product_name}_{number}.{ext}"
 
 
-class ProductImage(models.Model):
+class ImagemProduto(models.Model):
     product = models.ForeignKey(
-        Product,
+        Produto,
         related_name="images",
         on_delete=models.CASCADE,
     )

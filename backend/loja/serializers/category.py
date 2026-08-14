@@ -1,8 +1,8 @@
 from rest_framework import serializers
-from loja.models import Category
+from loja.models import Categoria
 
 class CategorySerializer(serializers.ModelSerializer):
 
     class Meta:
-        model = Category
+        model = Categoria
         fields = ('name', 'slug')
