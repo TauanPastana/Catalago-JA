@@ -1,7 +1,13 @@
 services:
   front:
     build: .
+    networks:
+      - catalogo-network
     ports:
       - "8080:8080"
     volumes:
       - ./:/app
+networks:
+  catalogo-network:
+    external: true
+    name: catalogo-network

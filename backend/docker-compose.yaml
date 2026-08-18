@@ -1,6 +1,9 @@
 services:
   backend:
     build: .
+    networks:
+      - catalogo-network
+      - db-network
     depends_on:
       db:
         condition: service_healthy
@@ -22,6 +25,8 @@ services:
       DEBUG: "1"
   db:
     image: postgres:18
+    networks:
+      - db-network
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 10s
@@ -38,4 +43,13 @@ services:
       - postgres_data:/var/lib/postgresql
 volumes:
   postgres_data:
+
+
+networks:
+  catalogo-network:
+    external: true
+    name: catalogo-network
+  db-network:
+    driver: bridge
+    internal: true
 
