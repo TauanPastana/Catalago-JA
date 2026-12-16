@@ -4,6 +4,7 @@ from ..models import Produto, Size, Cor
 from .product_image import ProductImageSerializer
 from .producttype import ProductTypeSerializer
 from .category import CategorySerializer
+from .brand import BrandSerializer
 
 class SizeSerializer(serializers.ModelSerializer):
     class Meta:
@@ -23,11 +24,12 @@ class ProductSerializer(serializers.ModelSerializer):
     available_colors = ColorSerializer(many=True, read_only=True)
     category = CategorySerializer( read_only=True)
     productype = ProductTypeSerializer( read_only=True)
+    brand = BrandSerializer(read_only=True)
 
     class Meta:
         model = Produto
         fields = [
-            'id', 'name', 'slug', 'description','category','productype', 'price',
+            'id', 'name', 'slug', 'description','category', 'brand','productype', 'price',
             'available_colors', 'available_sizes',
             'is_active', 'is_featured', 'created_at',
             'images'
