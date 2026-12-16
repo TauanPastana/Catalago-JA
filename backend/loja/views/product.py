@@ -6,6 +6,8 @@ from django.shortcuts import get_object_or_404
 from loja.serializers import ProductSerializer
 from loja.models import Produto
 
+from loja.pagination import ProductPagination
+
 class ProductAPIview(APIView):
     def get(self, request):
         category = request.query_params.get("category")
@@ -48,12 +50,19 @@ class ProductAPIview(APIView):
         if size or color:
             produtos = produtos.distinct()
 
-        serializer = ProductSerializer(
+        paginator = ProductPagination()
+        produtos_paginados = paginator.paginate_queryset(
             produtos,
+            request,
+            view=self,
+        )
+
+        serializer = ProductSerializer(
+            produtos_paginados,
             many=True,
             context={"request": request},
         )
-        return Response(serializer.data)
+        return paginator.get_paginated_response(serializer.data)
 
 class ProductDetailAPIview(APIView):
     def get(self, request, slug):
