@@ -1,6 +1,7 @@
 from django.urls import path 
 from .views import CategoryAPIview, BrandAPIview, ProductAPIview, NewsProductAPIview, ProductTypeAPIView
 
+
 app_name = 'loja'
 
 urlpatterns = [

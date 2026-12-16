@@ -24,7 +24,8 @@ DEBUG = config('DJANGO_DEBUG', default=True, cast=bool)
 ALLOWED_HOSTS = [
     '127.0.0.1',
     '192.168.1.24',
-    '0.0.0.0'
+    '0.0.0.0',
+    'localhost'
 ]
 
 
@@ -42,7 +43,20 @@ INSTALLED_APPS = [
     'corsheaders',
     'loja',
     'rest_framework',
+    'drf_spectacular'
 ]
+
+REST_FRAMEWORK = {
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+}
+
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'Minha API',
+    'DESCRIPTION': 'Documentação da API do projeto',
+    'VERSION': '1.0.0',
+}
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
