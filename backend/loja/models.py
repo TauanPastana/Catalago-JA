@@ -1,15 +1,13 @@
 from decimal import Decimal
+from pathlib import Path
+from uuid import uuid4
 
-from django.core.validators import MinValueValidator
+from django.core.exceptions import ValidationError
+from django.core.validators import FileExtensionValidator, MinValueValidator
 from django.db import models
 
 
 class Categoria(models.Model):
-    """
-    Ex.: Masculino, Feminino, Infantil.
-    Usada para filtros e organização da vitrine.
-    """
-
     name = models.CharField(max_length=50)
     slug = models.SlugField(max_length=60, unique=True)
 
@@ -23,11 +21,6 @@ class Categoria(models.Model):
 
 
 class Marca(models.Model):
-    """
-    Marca da roupa (Nike, Adidas, KingDog).
-    Também entra nos filtros da vitrine.
-    """
-
     name = models.CharField(max_length=100)
     slug = models.SlugField(max_length=120, unique=True)
 
@@ -123,10 +116,9 @@ class Produto(models.Model):
 
 
 def product_image_path(instance, filename):
-    ext = filename.split(".")[-1]
-    product_name = instance.product.name.replace(" ", "_").lower()
-    number = instance.order if instance.order is not None else 0
-    return f"products/{product_name}_{number}.{ext}"
+    extensao = Path(filename).suffix.lower()
+    nome_unico = uuid4().hex
+    return f"products/{instance.product.slug}/{nome_unico}{extensao}"
 
 
 class ImagemProduto(models.Model):
@@ -135,7 +127,14 @@ class ImagemProduto(models.Model):
         related_name="images",
         on_delete=models.CASCADE,
     )
-    image = models.ImageField(upload_to=product_image_path)
+    image = models.ImageField(
+        upload_to=product_image_path,
+        validators=[
+            FileExtensionValidator(
+                allowed_extensions=["jpg", "jpeg", "png", "webp"]
+            )
+        ],
+    )
     alt_text = models.CharField(max_length=255, blank=True)
     is_main = models.BooleanField(default=False)
     order = models.PositiveIntegerField(default=0)
@@ -143,7 +142,30 @@ class ImagemProduto(models.Model):
     class Meta:
         verbose_name = "Imagem do produto"
         verbose_name_plural = "Imagens do produto"
-        ordering = ["order"]
+        ordering = ["order", "id"]
+
+    def clean(self):
+        super().clean()
+
+        if self.image and self.image.size > 5 * 1024 * 1024:
+            raise ValidationError(
+                {"image": "A imagem deve ter no máximo 5 MB."}
+            )
+
+    def save(self, *args, **kwargs):
+        if self.product_id:
+            imagens_principais = ImagemProduto.objects.filter(
+                product_id=self.product_id,
+                is_main=True,
+            ).exclude(pk=self.pk)
+
+            if self.is_main:
+                imagens_principais.update(is_main=False)
+
+            elif not self.pk and not imagens_principais.exists():
+                self.is_main = True
+
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"Imagem de {self.product.name}"

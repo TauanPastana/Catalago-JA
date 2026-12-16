@@ -21,6 +21,7 @@ class ColorSerializer(serializers.ModelSerializer):
 
 class ProductSerializer(serializers.ModelSerializer):
     images = ProductImageSerializer(many=True, read_only=True)
+    main_image = serializers.SerializerMethodField()
 
     available_sizes = SizeSerializer(many=True, read_only=True)
     available_colors = ColorSerializer(many=True, read_only=True)
@@ -44,6 +45,7 @@ class ProductSerializer(serializers.ModelSerializer):
             "is_active",
             "is_featured",
             "created_at",
+            "main_image",
             "images",
         ]
 
@@ -53,3 +55,22 @@ class ProductSerializer(serializers.ModelSerializer):
                 "O preço deve ser maior que zero."
             )
         return value
+
+    def get_main_image(self, obj):
+        imagens = list(obj.images.all())
+
+        if not imagens:
+            return None
+
+        imagem_principal = next(
+            (imagem for imagem in imagens if imagem.is_main),
+            imagens[0],
+        )
+
+        url = imagem_principal.image.url
+        request = self.context.get("request")
+
+        if request:
+            return request.build_absolute_uri(url)
+
+        return url
