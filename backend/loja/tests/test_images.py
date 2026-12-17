@@ -76,5 +76,5 @@ class ProductImageTest(APITestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertIsNotNone(response.data["main_image"])
-        self.assertIn("products/camiseta-teste/", response.data["main_image"])
+        self.assertIsNotNone(response.data["main_image"]) # pyright: ignore[reportAttributeAccessIssue]
+        self.assertIn("products/camiseta-teste/", response.data["main_image"]) # type: ignore
