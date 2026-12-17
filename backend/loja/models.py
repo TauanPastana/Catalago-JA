@@ -5,6 +5,7 @@ from uuid import uuid4
 from django.core.exceptions import ValidationError
 from django.core.validators import FileExtensionValidator, MinValueValidator
 from django.db import models
+from django.utils import timezone
 
 
 TAXONOMY_IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "webp"]
@@ -137,6 +138,26 @@ class Produto(models.Model):
         decimal_places=2,
         validators=[MinValueValidator(Decimal("0.01"))],
     )
+    promotional_price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal("0.01"))],
+        help_text="Preço promocional. Deixe vazio quando não houver promoção.",
+    )
+
+    promotion_start = models.DateField(
+        null=True,
+        blank=True,
+        help_text="Primeiro dia em que a promoção fica ativa.",
+    )
+
+    promotion_end = models.DateField(
+        null=True,
+        blank=True,
+        help_text="Último dia em que a promoção fica ativa.",
+    )
 
     available_colors = models.ManyToManyField(
         Cor,
@@ -158,6 +179,91 @@ class Produto(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    def clean(self):
+        super().clean()
+
+        price = self.price
+        promotional_price = self.promotional_price
+        promotion_start = self.promotion_start
+        promotion_end = self.promotion_end
+
+        tem_algum_campo = (
+            promotional_price is not None
+            or promotion_start is not None
+            or promotion_end is not None
+        )
+
+        if not tem_algum_campo:
+            return
+
+        if promotional_price is None:
+            raise ValidationError(
+                {"promotional_price": "Informe o preço promocional."}
+            )
+
+        if promotion_start is None:
+            raise ValidationError(
+                {"promotion_start": "Informe a data de início da promoção."}
+            )
+
+        if promotion_end is None:
+            raise ValidationError(
+                {"promotion_end": "Informe a data de fim da promoção."}
+            )
+
+        if promotional_price >= price:
+            raise ValidationError(
+                {
+                    "promotional_price": (
+                        "O preço promocional deve ser menor que o preço normal."
+                    )
+                }
+            )
+
+        if promotion_end < promotion_start:
+            raise ValidationError(
+                {
+                    "promotion_end": (
+                        "A data final não pode ser anterior à data inicial."
+                    )
+                }
+            )   
+    @property
+    def is_on_sale(self):
+        if (
+            self.promotional_price is None
+            or self.promotion_start is None
+            or self.promotion_end is None
+        ):
+            return False
+
+        hoje = timezone.localdate()
+
+        return (
+            self.promotion_start <= hoje <= self.promotion_end
+            and self.promotional_price < self.price
+        )
+
+    @property
+    def current_price(self):
+        if self.is_on_sale and self.promotional_price is not None:
+            return self.promotional_price
+        return self.price
+
+    @property
+    def discount_percentage(self):
+        promotional_price = self.promotional_price
+
+        if (
+            not self.is_on_sale
+            or promotional_price is None
+            or self.price <= 0
+        ):
+            return 0
+
+        desconto = self.price - promotional_price
+        return int((desconto / self.price) * 100)
 
     class Meta:
         verbose_name = "Produto"
