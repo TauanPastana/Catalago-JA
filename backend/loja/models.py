@@ -7,9 +7,49 @@ from django.core.validators import FileExtensionValidator, MinValueValidator
 from django.db import models
 
 
+TAXONOMY_IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "webp"]
+TAXONOMY_IMAGE_MAX_SIZE = 2 * 1024 * 1024
+
+
+def validate_taxonomy_image_size(image):
+    if image.size > TAXONOMY_IMAGE_MAX_SIZE:
+        raise ValidationError("A imagem deve ter no máximo 2 MB.")
+
+
+TAXONOMY_IMAGE_VALIDATORS = [
+    FileExtensionValidator(allowed_extensions=TAXONOMY_IMAGE_EXTENSIONS),
+    validate_taxonomy_image_size,
+]
+
+
+def taxonomy_image_path(instance, filename, folder):
+    extension = Path(filename).suffix.lower()
+    slug = instance.slug or "sem-slug"
+    return f"{folder}/{slug}/{uuid4().hex}{extension}"
+
+
+def brand_logo_path(instance, filename):
+    return taxonomy_image_path(instance, filename, "brands")
+
+
+def category_image_path(instance, filename):
+    return taxonomy_image_path(instance, filename, "categories")
+
+
+def product_type_image_path(instance, filename):
+    return taxonomy_image_path(instance, filename, "product-types")
+
+
 class Categoria(models.Model):
     name = models.CharField(max_length=50)
     slug = models.SlugField(max_length=60, unique=True)
+    image = models.ImageField(
+    upload_to=category_image_path,
+    blank=True,
+    null=True,
+    validators=TAXONOMY_IMAGE_VALIDATORS,
+    help_text="Imagem de capa da categoria. Recomendado: 800x600 px.",
+)
 
     class Meta:
         verbose_name = "Categoria"
@@ -23,7 +63,13 @@ class Categoria(models.Model):
 class Marca(models.Model):
     name = models.CharField(max_length=100)
     slug = models.SlugField(max_length=120, unique=True)
-
+    logo = models.ImageField(
+    upload_to=brand_logo_path,
+    blank=True,
+    null=True,
+    validators=TAXONOMY_IMAGE_VALIDATORS,
+    help_text="Logo da marca. Recomendado: 500x500 px.",
+)
     class Meta:
         verbose_name = "Marca"
         verbose_name_plural = "Marcas"
@@ -51,6 +97,13 @@ class Size(models.Model):
 class TipoProduto(models.Model):
     name = models.CharField(max_length=100, unique=True)
     slug = models.SlugField(unique=True)
+    image = models.ImageField(
+    upload_to=product_type_image_path,
+    blank=True,
+    null=True,
+    validators=TAXONOMY_IMAGE_VALIDATORS,
+    help_text="Imagem ilustrativa do tipo. Recomendado: 500x500 px.",
+)
 
     def __str__(self):
         return self.name
@@ -153,9 +206,11 @@ class ImagemProduto(models.Model):
             )
 
     def save(self, *args, **kwargs):
-        if self.product_id:
+        product = getattr(self, "product", None)
+
+        if product and product.pk:
             imagens_principais = ImagemProduto.objects.filter(
-                product_id=self.product_id,
+                product=product,
                 is_main=True,
             ).exclude(pk=self.pk)
 

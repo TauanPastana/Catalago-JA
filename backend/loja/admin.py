@@ -28,16 +28,40 @@ class ProductImageInline(admin.TabularInline):
 
     image_preview.short_description = "Preview"  # título da coluna no admin
 
+class TaxonomyImagePreviewMixin:
+    @admin.display(description="Preview")
+    def image_preview(self, obj):
+        image = getattr(obj, "logo", None) or getattr(obj, "image", None)
+
+        if not image:
+            return "Sem imagem"
+
+        return mark_safe(
+            f'<img src="{image.url}" '
+            'style="max-height: 60px; max-width: 60px; object-fit: contain;" />'
+        )
 
 @admin.register(Categoria)
-class CategoryAdmin(admin.ModelAdmin):
-    list_display = ("name", "slug")
+class CategoryAdmin(TaxonomyImagePreviewMixin, admin.ModelAdmin):
+    list_display = ("image_preview", "name", "slug")
+    fields = ("name", "slug", "image", "image_preview")
+    readonly_fields = ("image_preview",)
     prepopulated_fields = {"slug": ("name",)}
 
 
 @admin.register(Marca)
-class BrandAdmin(admin.ModelAdmin):
-    list_display = ("name", "slug")
+class BrandAdmin(TaxonomyImagePreviewMixin, admin.ModelAdmin):
+    list_display = ("image_preview", "name", "slug")
+    fields = ("name", "slug", "logo", "image_preview")
+    readonly_fields = ("image_preview",)
+    prepopulated_fields = {"slug": ("name",)}
+
+
+@admin.register(TipoProduto)
+class ProductTypeAdmin(TaxonomyImagePreviewMixin, admin.ModelAdmin):
+    list_display = ("image_preview", "name", "slug")
+    fields = ("name", "slug", "image", "image_preview")
+    readonly_fields = ("image_preview",)
     prepopulated_fields = {"slug": ("name",)}
 
 
@@ -68,7 +92,3 @@ class SizeAdmin(admin.ModelAdmin):
     list_display = ["name"]
 
 
-@admin.register(TipoProduto)
-class ProductTypeAdmin(admin.ModelAdmin):
-    list_display = ["name"]
-    prepopulated_fields = {"slug": ("name",)}
