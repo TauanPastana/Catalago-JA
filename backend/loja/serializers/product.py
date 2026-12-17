@@ -28,6 +28,13 @@ class ProductSerializer(serializers.ModelSerializer):
     category = CategorySerializer(read_only=True)
     productype = ProductTypeSerializer(read_only=True)
     brand = BrandSerializer(read_only=True)
+    current_price = serializers.DecimalField(
+    max_digits=10,
+    decimal_places=2,
+    read_only=True,
+    )
+    is_on_sale = serializers.BooleanField(read_only=True)
+    discount_percentage = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = Produto
@@ -40,6 +47,13 @@ class ProductSerializer(serializers.ModelSerializer):
             "brand",
             "productype",
             "price",
+            "price",
+            "promotional_price",
+            "promotion_start",
+            "promotion_end",
+            "current_price",
+            "is_on_sale",
+            "discount_percentage",
             "available_colors",
             "available_sizes",
             "is_active",

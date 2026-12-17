@@ -1,13 +1,13 @@
 # admin.py
 from django.contrib import admin
-from django.utils.safestring import mark_safe  # IMPORTANTE
+from django.utils.safestring import mark_safe
 
 from .models import (
     Categoria,
+    Cor,
+    ImagemProduto,
     Marca,
     Produto,
-    ImagemProduto,
-    Cor,
     Size,
     TipoProduto,
 )
@@ -16,17 +16,20 @@ from .models import (
 class ProductImageInline(admin.TabularInline):
     model = ImagemProduto
     extra = 1
-    readonly_fields = ("image_preview",)  # campo só leitura
-    fields = ("image", "image_preview", "alt_text", "is_main", "order")  # ordem das colunas
+    readonly_fields = ("image_preview",)
+    fields = ("image", "image_preview", "alt_text", "is_main", "order")
 
     def image_preview(self, obj):
         if obj.image:
             return mark_safe(
-                f'<img src="{obj.image.url}" style="max-height: 120px; max-width: 120px; object-fit: contain;" />'
+                f'<img src="{obj.image.url}" '
+                'style="max-height: 120px; max-width: 120px; '
+                'object-fit: contain;" />'
             )
         return "Sem imagem"
 
-    image_preview.short_description = "Preview"  # título da coluna no admin
+    image_preview.short_description = "Preview"
+
 
 class TaxonomyImagePreviewMixin:
     @admin.display(description="Preview")
@@ -38,8 +41,10 @@ class TaxonomyImagePreviewMixin:
 
         return mark_safe(
             f'<img src="{image.url}" '
-            'style="max-height: 60px; max-width: 60px; object-fit: contain;" />'
+            'style="max-height: 60px; max-width: 60px; '
+            'object-fit: contain;" />'
         )
+
 
 @admin.register(Categoria)
 class CategoryAdmin(TaxonomyImagePreviewMixin, admin.ModelAdmin):
@@ -72,6 +77,8 @@ class ProductAdmin(admin.ModelAdmin):
         "category",
         "brand",
         "price",
+        "current_price_display",
+        "is_on_sale_display",
         "is_active",
         "is_featured",
         "created_at",
@@ -80,6 +87,18 @@ class ProductAdmin(admin.ModelAdmin):
     search_fields = ("name", "description")
     prepopulated_fields = {"slug": ("name",)}
     inlines = [ProductImageInline]
+    readonly_fields = (
+        "current_price_display",
+        "is_on_sale_display",
+    )
+
+    @admin.display(description="Preço atual")
+    def current_price_display(self, obj):
+        return obj.current_price
+
+    @admin.display(boolean=True, description="Em promoção")
+    def is_on_sale_display(self, obj):
+        return obj.is_on_sale
 
 
 @admin.register(Cor)
@@ -90,5 +109,3 @@ class ColorAdmin(admin.ModelAdmin):
 @admin.register(Size)
 class SizeAdmin(admin.ModelAdmin):
     list_display = ["name"]
-
-
