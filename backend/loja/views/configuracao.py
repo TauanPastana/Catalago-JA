@@ -1,9 +1,13 @@
-from rest_framework.permissions import AllowAny, SAFE_METHODS
+from rest_framework.permissions import (
+    AllowAny,
+    IsAuthenticated,
+    SAFE_METHODS,
+)
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from loja.models import ConfiguracaoLoja
-from loja.permissions import IsOrganizador
+from loja.permissions import PodeAlterarConfiguracao
 from loja.serializers import ConfiguracaoLojaSerializer
 
 
@@ -12,7 +16,10 @@ class ConfiguracaoLojaAPIView(APIView):
         if self.request.method in SAFE_METHODS:
             return [AllowAny()]
 
-        return [IsOrganizador()]
+        return [
+            IsAuthenticated(),
+            PodeAlterarConfiguracao(),
+        ]
 
     def get(self, request):
         configuracao = ConfiguracaoLoja.carregar()

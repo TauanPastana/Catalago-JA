@@ -7,3 +7,4 @@ from .product import (
 )
 from .producttype import ProductTypeAPIView
 from .configuracao import ConfiguracaoLojaAPIView
+from .auth import MeAPIView

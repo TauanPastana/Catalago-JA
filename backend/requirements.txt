@@ -10,4 +10,5 @@ sqlparse==0.5.5
 psycopg[binary]
 djangorestframework==3.18.3
 drf-spectacular==0.30.0
+djangorestframework-simplejwt
 

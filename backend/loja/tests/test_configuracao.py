@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group, Permission
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -18,12 +19,18 @@ class ConfiguracaoLojaAPITests(APITestCase):
     def setUp(self):
         self.url = reverse("loja:configuracoes")
 
+    def get_permissao_configuracao(self):
+        return Permission.objects.get(
+            codename="change_configuracaoloja",
+            content_type__app_label="loja",
+        )
+
     def test_get_cria_configuracao_unica(self):
         response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(ConfiguracaoLoja.objects.count(), 1)
-        self.assertIn("nome_loja", response.data) # type: ignore
+        self.assertIn("nome_loja", response.data)  # type: ignore
 
     def test_get_expoe_formas_de_pagamento(self):
         configuracao = ConfiguracaoLoja.carregar()
@@ -42,13 +49,20 @@ class ConfiguracaoLojaAPITests(APITestCase):
             format="json",
         )
 
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_401_UNAUTHORIZED,
+        )
 
-    def test_patch_funcionario_e_bloqueado(self):
+    def test_patch_funcionario_com_staff_sem_permissao_e_bloqueado(self):
+        grupo = Group.objects.create(name="Funcionario")
+
         usuario = get_user_model().objects.create_user(
             username="funcionario",
             password="teste123",
+            is_staff=True,
         )
+        usuario.groups.add(grupo)
         self.client.force_authenticate(usuario)
 
         response = self.client.patch(
@@ -57,14 +71,20 @@ class ConfiguracaoLojaAPITests(APITestCase):
             format="json",
         )
 
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_403_FORBIDDEN,
+        )
 
     def test_patch_organizador_e_permitido(self):
+        grupo = Group.objects.create(name="Organizador")
+        grupo.permissions.add(self.get_permissao_configuracao())
+
         usuario = get_user_model().objects.create_user(
             username="organizador",
             password="teste123",
-            is_staff=True,
         )
+        usuario.groups.add(grupo)
         self.client.force_authenticate(usuario)
 
         response = self.client.patch(
@@ -74,7 +94,33 @@ class ConfiguracaoLojaAPITests(APITestCase):
         )
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data["nome_loja"], "Loja Atualizada")
+        self.assertEqual(
+            response.data["nome_loja"],
+            "Loja Atualizada",
+        )
+
+    def test_patch_funcionario_com_permissao_e_permitido(self):
+        grupo = Group.objects.create(name="Funcionario")
+        grupo.permissions.add(self.get_permissao_configuracao())
+
+        usuario = get_user_model().objects.create_user(
+            username="funcionario_autorizado",
+            password="teste123",
+        )
+        usuario.groups.add(grupo)
+        self.client.force_authenticate(usuario)
+
+        response = self.client.patch(
+            self.url,
+            {"nome_loja": "Loja Atualizada pelo Funcionario"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            response.data["nome_loja"],
+            "Loja Atualizada pelo Funcionario",
+        )
 
     def test_calculo_respeita_maximo_de_parcelas(self):
         configuracao = ConfiguracaoLoja.carregar()
@@ -122,4 +168,7 @@ class ConfiguracaoLojaAPITests(APITestCase):
 
         dados = ProductSerializer(produto).data
 
-        self.assertEqual(len(dados["installment_options"]), 4)
+        self.assertEqual(
+            len(dados["installment_options"]),
+            4,
+        )
