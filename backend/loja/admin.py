@@ -4,12 +4,14 @@ from django.utils.safestring import mark_safe
 
 from .models import (
     Categoria,
+    ConfiguracaoLoja,
     Cor,
     ImagemProduto,
     Marca,
     Produto,
     Size,
     TipoProduto,
+    WhatsappAtendimento,
 )
 
 
@@ -109,3 +111,101 @@ class ColorAdmin(admin.ModelAdmin):
 @admin.register(Size)
 class SizeAdmin(admin.ModelAdmin):
     list_display = ["name"]
+
+class WhatsappAtendimentoInline(admin.TabularInline):
+    model = WhatsappAtendimento
+    extra = 1
+    fields = ("nome", "numero", "setor", "ativo", "ordem")
+
+
+@admin.register(ConfiguracaoLoja)
+class ConfiguracaoLojaAdmin(admin.ModelAdmin):
+    list_display = (
+        "nome_loja",
+        "whatsapp_pedidos",
+        "atualizado_em",
+    )
+    readonly_fields = (
+        "logo_preview",
+        "atualizado_em",
+    )
+    inlines = [WhatsappAtendimentoInline]
+
+    fieldsets = (
+        (
+            "Identidade da loja",
+            {
+                "fields": (
+                    "nome_loja",
+                    "logo",
+                    "logo_preview",
+                    "descricao",
+                    "documento",
+                )
+            },
+        ),
+        (
+            "Contato e localização",
+            {
+                "fields": (
+                    "whatsapp_pedidos",
+                    "email",
+                    "instagram",
+                    "endereco",
+                    "horario_atendimento",
+                )
+            },
+        ),
+        (
+            "Pedido e atendimento",
+            {
+                "fields": (
+                    "mensagem_inicial_pedido",
+                    "retirada_habilitada",
+                    "instrucoes_retirada",
+                    "entrega_habilitada",
+                    "observacoes_entrega",
+                )
+            },
+        ),
+        (
+            "Pagamento",
+            {
+                "fields": (
+                    "aceita_cartao_credito",
+                    "aceita_cartao_debito",
+                    "aceita_pix",
+                    "aceita_dinheiro",
+                    "maximo_parcelas",
+                    "parcelamento_sem_juros",
+                    "valor_minimo_parcela",
+                    "observacoes_pagamento",
+                )
+            },
+        ),
+        (
+            "Controle",
+            {
+                "fields": ("atualizado_em",),
+            },
+        ),
+    )
+
+    @admin.display(description="Preview do logo")
+    def logo_preview(self, obj):
+        if not obj.logo:
+            return "Sem logo"
+
+        return mark_safe(
+            f'<img src="{obj.logo.url}" '
+            'style="max-height: 80px; max-width: 80px; '
+            'object-fit: contain;" />'
+        )
+
+    def has_add_permission(self, request):
+        if ConfiguracaoLoja.objects.exists():
+            return False
+        return super().has_add_permission(request)
+
+    def has_delete_permission(self, request, obj=None):
+        return False

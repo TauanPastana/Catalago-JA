@@ -1,10 +1,11 @@
 from django.urls import path 
 from .views import (
-    CategoryAPIview,
     BrandAPIview,
+    CategoryAPIview,
+    ConfiguracaoLojaAPIView,
+    NewsProductAPIview,
     ProductAPIview,
     ProductDetailAPIview,
-    NewsProductAPIview,
     ProductTypeAPIView,
 )
 
@@ -26,4 +27,9 @@ urlpatterns = [
         name="produto-detalhe",
     ),
     path("tipos", ProductTypeAPIView.as_view(), name="tipos"),
+    path(
+    "configuracoes",
+    ConfiguracaoLojaAPIView.as_view(),
+    name="configuracoes",
+    ),
 ]

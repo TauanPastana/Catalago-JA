@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from ..models import Cor, Produto, Size
+from ..models import ConfiguracaoLoja, Cor, Produto, Size
 from .brand import BrandSerializer
 from .category import CategorySerializer
 from .product_image import ProductImageSerializer
@@ -36,6 +36,7 @@ class ProductSerializer(serializers.ModelSerializer):
     )
     is_on_sale = serializers.BooleanField(read_only=True)
     discount_percentage = serializers.IntegerField(read_only=True)
+    installment_options = serializers.SerializerMethodField()
 
     class Meta:
         model = Produto
@@ -54,6 +55,7 @@ class ProductSerializer(serializers.ModelSerializer):
             "current_price",
             "is_on_sale",
             "discount_percentage",
+            "installment_options",
             "available_colors",
             "available_sizes",
             "is_active",
@@ -88,3 +90,11 @@ class ProductSerializer(serializers.ModelSerializer):
             return request.build_absolute_uri(url)
 
         return url
+
+    def get_installment_options(self, obj):
+        configuracao = ConfiguracaoLoja.objects.filter(pk=1).first()
+
+        if not configuracao:
+            return []
+
+        return configuracao.calcular_parcelas(obj.current_price)

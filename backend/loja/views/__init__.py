@@ -6,3 +6,4 @@ from .product import (
     NewsProductAPIview,
 )
 from .producttype import ProductTypeAPIView
+from .configuracao import ConfiguracaoLojaAPIView

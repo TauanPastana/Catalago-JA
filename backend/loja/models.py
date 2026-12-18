@@ -330,3 +330,135 @@ class ImagemProduto(models.Model):
 
     def __str__(self):
         return f"Imagem de {self.product.name}"
+
+def logo_loja_path(instance, filename):
+    extensao = Path(filename).suffix.lower()
+    return f"loja/logo/{uuid4().hex}{extensao}"
+
+
+class ConfiguracaoLoja(models.Model):
+    nome_loja = models.CharField(
+        max_length=100,
+        default="Minha Loja",
+    )
+    logo = models.ImageField(
+        upload_to=logo_loja_path,
+        blank=True,
+        null=True,
+        validators=TAXONOMY_IMAGE_VALIDATORS,
+        help_text="Logo da loja. Recomendado: 512x512 px.",
+    )
+    descricao = models.TextField(blank=True)
+    documento = models.CharField(
+        max_length=18,
+        blank=True,
+        help_text="CNPJ ou CPF, se desejar exibir.",
+    )
+
+    whatsapp_pedidos = models.CharField(
+        max_length=20,
+        blank=True,
+        help_text="Número que recebe os pedidos do carrinho.",
+    )
+    email = models.EmailField(blank=True)
+    instagram = models.CharField(max_length=100, blank=True)
+    endereco = models.CharField(max_length=255, blank=True)
+    horario_atendimento = models.CharField(max_length=255, blank=True)
+
+    mensagem_inicial_pedido = models.TextField(
+        blank=True,
+        default="Olá! Vim pelo site e gostaria de fazer um pedido:",
+        help_text=(
+            "Texto que aparecerá já preenchido na conversa do WhatsApp."
+        ),
+    )
+
+    retirada_habilitada = models.BooleanField(default=False)
+    instrucoes_retirada = models.TextField(blank=True)
+    entrega_habilitada = models.BooleanField(default=False)
+    observacoes_entrega = models.TextField(blank=True)
+
+    aceita_cartao_credito = models.BooleanField(default=True)
+    aceita_cartao_debito = models.BooleanField(default=True)
+    aceita_pix = models.BooleanField(default=True)
+    aceita_dinheiro = models.BooleanField(default=True)
+
+    maximo_parcelas = models.PositiveIntegerField(
+        default=1,
+        validators=[MinValueValidator(1)],
+    )
+    parcelamento_sem_juros = models.BooleanField(default=True)
+    valor_minimo_parcela = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal("0.00"),
+        validators=[MinValueValidator(Decimal("0.00"))],
+    )
+    observacoes_pagamento = models.TextField(blank=True)
+
+    atualizado_em = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Configuração da loja"
+        verbose_name_plural = "Configuração da loja"
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def carregar(cls):
+        configuracao, _ = cls.objects.get_or_create(pk=1)
+        return configuracao
+
+    def calcular_parcelas(self, total):
+        total = Decimal(total)
+
+        if self.valor_minimo_parcela > 0:
+            maximo_por_valor = int(total / self.valor_minimo_parcela)
+        else:
+            maximo_por_valor = self.maximo_parcelas
+
+        quantidade = min(self.maximo_parcelas, maximo_por_valor)
+        quantidade = max(1, quantidade)
+
+        parcelas = []
+
+        for numero in range(1, quantidade + 1):
+            valor = (total / numero).quantize(Decimal("0.01"))
+            parcelas.append(
+                {
+                    "numero": numero,
+                    "valor": str(valor),
+                    "sem_juros": self.parcelamento_sem_juros,
+                }
+            )
+
+        return parcelas
+
+    def __str__(self):
+        return self.nome_loja
+
+
+class WhatsappAtendimento(models.Model):
+    configuracao = models.ForeignKey(
+        ConfiguracaoLoja,
+        related_name="whatsapps_atendimento",
+        on_delete=models.CASCADE,
+    )
+    nome = models.CharField(
+        max_length=50,
+        help_text="Exemplo: Vendas, Suporte ou Trocas.",
+    )
+    numero = models.CharField(max_length=20)
+    setor = models.CharField(max_length=50, blank=True)
+    ativo = models.BooleanField(default=True)
+    ordem = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        verbose_name = "WhatsApp de atendimento"
+        verbose_name_plural = "WhatsApps de atendimento"
+        ordering = ["ordem", "id"]
+
+    def __str__(self):
+        return f"{self.nome} — {self.numero}"
