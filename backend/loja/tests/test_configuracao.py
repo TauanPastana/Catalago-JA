@@ -23,7 +23,7 @@ class ConfiguracaoLojaAPITests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(ConfiguracaoLoja.objects.count(), 1)
-        self.assertIn("nome_loja", response.data)
+        self.assertIn("nome_loja", response.data) # type: ignore
 
     def test_get_expoe_formas_de_pagamento(self):
         configuracao = ConfiguracaoLoja.carregar()
