@@ -3,6 +3,7 @@ from .views import (
     BrandAPIview,
     CategoryAPIview,
     ConfiguracaoLojaAPIView,
+    MeAPIView,
     NewsProductAPIview,
     ProductAPIview,
     ProductDetailAPIview,
@@ -32,4 +33,5 @@ urlpatterns = [
     ConfiguracaoLojaAPIView.as_view(),
     name="configuracoes",
     ),
+    path("auth/me", MeAPIView.as_view(), name="auth-me"),
 ]

@@ -7,3 +7,4 @@ from .configuracao import (
     ConfiguracaoLojaSerializer,
     WhatsappAtendimentoSerializer,
 )
+from .auth import UsuarioMeSerializer
