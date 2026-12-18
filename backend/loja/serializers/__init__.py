@@ -1,5 +1,5 @@
+from .brand import BrandListSerializer, BrandSerializer
+from .category import CategoryListSerializer, CategorySerializer
 from .product import ProductSerializer
-from .brand import BrandSerializer
-from .category import CategorySerializer
 from .product_image import ProductImageSerializer
-from .producttype import ProductTypeSerializer
+from .producttype import ProductTypeListSerializer, ProductTypeSerializer

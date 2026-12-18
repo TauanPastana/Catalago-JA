@@ -1,11 +1,27 @@
-from rest_framework.views import APIView
+from django.db.models import Count, Q
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
-from loja.serializers import BrandSerializer
 from loja.models import Marca
+from loja.serializers import BrandListSerializer
+
 
 class BrandAPIview(APIView):
     def get(self, request):
-        marcas = Marca.objects.all()
-        serializer = BrandSerializer(marcas, many=True)
+        marcas = Marca.objects.annotate(
+            active_products_count=Count(
+                "products",
+                filter=Q(products__is_active=True),
+                distinct=True,
+            )
+        )
+
+        if request.query_params.get("com_produtos") in ["true", "1"]:
+            marcas = marcas.filter(active_products_count__gt=0)
+
+        serializer = BrandListSerializer(
+            marcas,
+            many=True,
+            context={"request": request},
+        )
         return Response(serializer.data)
