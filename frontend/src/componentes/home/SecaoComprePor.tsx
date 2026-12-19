@@ -27,9 +27,9 @@ export function SecaoComprePor() {
     staleTime: 1000 * 60 * 10,
   });
 
-  const marcas = useQuery({
-    queryKey: ["marcas"],
-    queryFn: buscarMarcas,
+    const marcas = useQuery({
+    queryKey: ["marcas", true],
+    queryFn: () => buscarMarcas(true),
     staleTime: 1000 * 60 * 10,
   });
 

@@ -119,15 +119,15 @@ export default function Produtos() {
     staleTime: 1000 * 60 * 10,
   });
 
-  const marcas = useQuery({
-    queryKey: ["marcas"],
-    queryFn: buscarMarcas,
+ const marcas = useQuery({
+    queryKey: ["marcas", true],
+    queryFn: () => buscarMarcas(true),
     staleTime: 1000 * 60 * 10,
   });
 
   const tipos = useQuery({
-    queryKey: ["tipos"],
-    queryFn: buscarTipos,
+    queryKey: ["tipos", true],
+    queryFn: () => buscarTipos(true),
     staleTime: 1000 * 60 * 10,
   });
 
