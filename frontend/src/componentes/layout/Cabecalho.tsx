@@ -5,6 +5,10 @@ import { ChevronRight, Menu, Search, ShoppingBag, X } from "lucide-react";
 import { InstagramIcone } from "../icones/InstagramIcone";
 import { buscarConfiguracoes } from "../../servicos/catalogo";
 import { resolverImagem } from "../../utilitarios/imagem";
+import {
+  useCarrinho,
+  selecionarQuantidadeTotal,
+} from "../../estados/carrinho";
 
 const TEXTO_AVISO = "Novidades chegando toda semana na JA Multimarcas";
 
@@ -21,7 +25,7 @@ export function Cabecalho() {
     staleTime: 1000 * 60 * 10,
   });
 
-  const quantidadeCarrinho = 0;
+ const quantidadeCarrinho = useCarrinho(selecionarQuantidadeTotal);
 
   function enviarBusca(evento: FormEvent) {
     evento.preventDefault();

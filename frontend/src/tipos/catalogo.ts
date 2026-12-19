@@ -37,6 +37,7 @@ export interface ImagemProduto {
 export interface Parcela {
   numero: number;
   valor: string;
+  sem_juros?: boolean;
 }
 
 export interface Produto {

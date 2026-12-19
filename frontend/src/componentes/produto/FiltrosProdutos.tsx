@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import type { Categoria, Cor, Marca, TipoProduto } from "../../tipos/catalogo";
 import { resolverImagem } from "../../utilitarios/imagem";
@@ -61,6 +61,57 @@ function Opcao({
   );
 }
 
+function FormularioPreco({
+  minimoInicial,
+  maximoInicial,
+  aoAplicar,
+}: {
+  minimoInicial: string;
+  maximoInicial: string;
+  aoAplicar: (minimo: string | null, maximo: string | null) => void;
+}) {
+  const [minimo, setMinimo] = useState(minimoInicial);
+  const [maximo, setMaximo] = useState(maximoInicial);
+
+  function enviar(evento: FormEvent) {
+    evento.preventDefault();
+    aoAplicar(minimo.trim() || null, maximo.trim() || null);
+  }
+
+  return (
+    <form onSubmit={enviar} className="flex flex-col gap-3">
+      <div className="flex items-center gap-2">
+        <input
+          type="number"
+          min={0}
+          inputMode="decimal"
+          value={minimo}
+          onChange={(evento) => setMinimo(evento.target.value)}
+          placeholder="Mín."
+          className="h-10 w-full rounded-lg border border-borda bg-fundo px-3 font-corpo text-sm text-texto outline-none focus:border-marca"
+        />
+        <span className="text-texto-secundario">–</span>
+        <input
+          type="number"
+          min={0}
+          inputMode="decimal"
+          value={maximo}
+          onChange={(evento) => setMaximo(evento.target.value)}
+          placeholder="Máx."
+          className="h-10 w-full rounded-lg border border-borda bg-fundo px-3 font-corpo text-sm text-texto outline-none focus:border-marca"
+        />
+      </div>
+
+      <button
+        type="submit"
+        className="h-10 rounded-lg bg-texto font-corpo text-sm font-bold text-white transition hover:bg-marca hover:text-texto"
+      >
+        Aplicar preço
+      </button>
+    </form>
+  );
+}
+
 function normalizarHex(hex: string) {
   return hex.startsWith("#") ? hex : `#${hex}`;
 }
@@ -74,22 +125,6 @@ export function FiltrosProdutos({
   valores,
   aoAlterar,
 }: Props) {
-  const [minimo, setMinimo] = useState(valores.preco_min ?? "");
-  const [maximo, setMaximo] = useState(valores.preco_max ?? "");
-
-  useEffect(() => {
-    setMinimo(valores.preco_min ?? "");
-    setMaximo(valores.preco_max ?? "");
-  }, [valores.preco_min, valores.preco_max]);
-
-  function aplicarPreco(evento: FormEvent) {
-    evento.preventDefault();
-    aoAlterar({
-      preco_min: minimo.trim() || null,
-      preco_max: maximo.trim() || null,
-    });
-  }
-
   function alternar(chave: ChaveFiltro, valor: string) {
     aoAlterar({ [chave]: valores[chave] === valor ? null : valor });
   }
@@ -209,36 +244,14 @@ export function FiltrosProdutos({
       )}
 
       <Grupo titulo="Preço">
-        <form onSubmit={aplicarPreco} className="flex flex-col gap-3">
-          <div className="flex items-center gap-2">
-            <input
-              type="number"
-              min={0}
-              inputMode="decimal"
-              value={minimo}
-              onChange={(evento) => setMinimo(evento.target.value)}
-              placeholder="Mín."
-              className="h-10 w-full rounded-lg border border-borda bg-fundo px-3 font-corpo text-sm text-texto outline-none focus:border-marca"
-            />
-            <span className="text-texto-secundario">–</span>
-            <input
-              type="number"
-              min={0}
-              inputMode="decimal"
-              value={maximo}
-              onChange={(evento) => setMaximo(evento.target.value)}
-              placeholder="Máx."
-              className="h-10 w-full rounded-lg border border-borda bg-fundo px-3 font-corpo text-sm text-texto outline-none focus:border-marca"
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="h-10 rounded-lg bg-texto font-corpo text-sm font-bold text-white transition hover:bg-marca hover:text-texto"
-          >
-            Aplicar preço
-          </button>
-        </form>
+        <FormularioPreco
+          key={`${valores.preco_min ?? ""}|${valores.preco_max ?? ""}`}
+          minimoInicial={valores.preco_min ?? ""}
+          maximoInicial={valores.preco_max ?? ""}
+          aoAplicar={(minimo, maximo) =>
+            aoAlterar({ preco_min: minimo, preco_max: maximo })
+          }
+        />
       </Grupo>
     </div>
   );
