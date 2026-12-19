@@ -88,10 +88,45 @@ class Cor(models.Model):
         return self.name
 
 
-class Size(models.Model):
+class GrupoTamanho(models.Model):
     name = models.CharField(max_length=50, unique=True)
+    slug = models.SlugField(max_length=60, unique=True)
+    ordem = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        verbose_name = "Grupo de tamanhos"
+        verbose_name_plural = "Grupos de tamanhos"
+        ordering = ["ordem", "name"]
 
     def __str__(self):
+        return self.name
+
+
+class Size(models.Model):
+    grupo = models.ForeignKey(
+        GrupoTamanho,
+        related_name="sizes",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+    )
+    name = models.CharField(max_length=50)
+    ordem = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        verbose_name = "Tamanho"
+        verbose_name_plural = "Tamanhos"
+        ordering = ["grupo__ordem", "ordem", "name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["grupo", "name"],
+                name="unique_size_name_per_group",
+            ),
+        ]
+
+    def __str__(self):
+        if self.grupo:
+            return f"{self.name} ({self.grupo.name})"
         return self.name
 
 

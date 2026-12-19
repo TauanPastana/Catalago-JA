@@ -6,6 +6,7 @@ from .models import (
     Categoria,
     ConfiguracaoLoja,
     Cor,
+    GrupoTamanho,
     ImagemProduto,
     Marca,
     Produto,
@@ -89,6 +90,7 @@ class ProductAdmin(admin.ModelAdmin):
     search_fields = ("name", "description")
     prepopulated_fields = {"slug": ("name",)}
     inlines = [ProductImageInline]
+    filter_horizontal = ("available_colors", "available_sizes")
     readonly_fields = (
         "current_price_display",
         "is_on_sale_display",
@@ -108,9 +110,28 @@ class ColorAdmin(admin.ModelAdmin):
     list_display = ("name", "hex")
 
 
+class SizeInline(admin.TabularInline):
+    model = Size
+    extra = 1
+    fields = ("name", "ordem")
+    ordering = ("ordem", "name")
+
+
+@admin.register(GrupoTamanho)
+class SizeGroupAdmin(admin.ModelAdmin):
+    list_display = ("name", "slug", "ordem")
+    list_editable = ("ordem",)
+    prepopulated_fields = {"slug": ("name",)}
+    inlines = [SizeInline]
+
+
 @admin.register(Size)
 class SizeAdmin(admin.ModelAdmin):
-    list_display = ["name"]
+    list_display = ("name", "grupo", "ordem")
+    list_editable = ("ordem",)
+    list_filter = ("grupo",)
+    search_fields = ("name",)
+
 
 class WhatsappAtendimentoInline(admin.TabularInline):
     model = WhatsappAtendimento
