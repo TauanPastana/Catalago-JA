@@ -1,11 +1,11 @@
-import { SecaoCategorias } from "../componentes/home/SecaoCategorias";
+import { SecaoComprePor } from "../componentes/home/SecaoComprePor";
 import { SecaoProdutos } from "../componentes/home/SecaoProdutos";
 import { buscarNovidades, buscarProdutos } from "../servicos/catalogo";
 
 export default function Inicio() {
   return (
     <main className="min-h-screen bg-fundo">
-      <SecaoCategorias />
+      <SecaoComprePor />
 
       <SecaoProdutos
         chave="destaques"
