@@ -17,6 +17,8 @@ import {
   type FiltrosAtivos,
 } from "../componentes/produto/FiltrosProdutos";
 import { formatarPreco } from "../utilitarios/formatarPreco";
+import { useTituloPagina } from "../utilitarios/useTituloPagina";
+
 
 type Ordenar = NonNullable<ParametrosProdutos["ordenar"]>;
 
@@ -167,6 +169,8 @@ export default function Produtos() {
         ? "Destaques"
         : (categorias.data?.find((c) => c.slug === filtros.category)?.name ??
           "Todos os produtos");
+
+  useTituloPagina(titulo);
 
   const chips = useMemo<Chip[]>(() => {
     const lista: Chip[] = [];

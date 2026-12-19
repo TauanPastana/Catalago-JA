@@ -20,6 +20,7 @@ import type { ConfiguracoesLoja } from "../tipos/catalogo";
 import { useCarrinho, type ItemCarrinho } from "../estados/carrinho";
 import { usePedido, type AreaEntrega } from "../estados/pedido";
 import { formatarPreco } from "../utilitarios/formatarPreco";
+import { useTituloPagina } from "../utilitarios/useTituloPagina";
 
 const CIDADE_LOJA = "Sebastião da Boa Vista";
 
@@ -186,7 +187,7 @@ function irParaCampo(id: string) {
 
 export default function Carrinho() {
   const navigate = useNavigate();
-
+  useTituloPagina("Carrinho");
   const itens = useCarrinho((estado) => estado.itens);
   const alterarQuantidade = useCarrinho((estado) => estado.alterarQuantidade);
   const atualizarPrecos = useCarrinho((estado) => estado.atualizarPrecos);

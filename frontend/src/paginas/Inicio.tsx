@@ -1,8 +1,11 @@
 import { SecaoComprePor } from "../componentes/home/SecaoComprePor";
 import { SecaoProdutos } from "../componentes/home/SecaoProdutos";
 import { buscarNovidades, buscarProdutos } from "../servicos/catalogo";
+import { useTituloPagina } from "../utilitarios/useTituloPagina";
 
 export default function Inicio() {
+  useTituloPagina();
+
   return (
     <main className="min-h-screen bg-fundo">
       <SecaoComprePor />
