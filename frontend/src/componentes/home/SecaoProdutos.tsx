@@ -166,7 +166,7 @@ export function SecaoProdutos({
         <div
           ref={trilho}
           onScroll={atualizarSetas}
-          className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-4 pb-8 pt-5 sm:gap-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="-mx-4 flex scroll-px-4 snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-4 pb-8 pt-5 sm:gap-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {produtos.isLoading
             ? Array.from({ length: 5 }).map((_, indice) => (

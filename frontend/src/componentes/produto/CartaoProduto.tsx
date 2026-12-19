@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { Link } from "react-router-dom";
 import type { Produto } from "../../tipos/catalogo";
 import { formatarPreco } from "../../utilitarios/formatarPreco";
@@ -10,19 +10,61 @@ interface Props {
 
 const MAX_CORES = 4;
 const MAX_TAMANHOS = 4;
+const MAX_FOTOS = 6;
+const INTERVALO_FOTOS = 1200;
 const INCLINACAO = 8;
 
 function normalizarHex(hex: string) {
   return hex.startsWith("#") ? hex : `#${hex}`;
 }
 
+function reduzirMovimento() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 export function CartaoProduto({ produto }: Props) {
   const imagemRef = useRef<HTMLDivElement>(null);
   const [erroLogo, setErroLogo] = useState(false);
+  const [indiceFoto, setIndiceFoto] = useState(0);
+  const [passandoFotos, setPassandoFotos] = useState(false);
+
+  const fotos = useMemo(() => {
+    const ordenadas = [...(produto.images ?? [])]
+      .sort((a, b) => Number(b.is_main) - Number(a.is_main) || a.order - b.order)
+      .map((foto) => resolverImagem(foto.image))
+      .filter((url): url is string => Boolean(url));
+
+    const principal = resolverImagem(produto.main_image);
+    const todas = principal
+      ? [principal, ...ordenadas.filter((url) => url !== principal)]
+      : ordenadas;
+
+    return Array.from(new Set(todas)).slice(0, MAX_FOTOS);
+  }, [produto.images, produto.main_image]);
+
+  const temVariasFotos = fotos.length > 1;
+
+  useEffect(() => {
+    if (!passandoFotos || !temVariasFotos) return;
+
+    const intervalo = window.setInterval(() => {
+      setIndiceFoto((atual) => (atual + 1) % fotos.length);
+    }, INTERVALO_FOTOS);
+
+    return () => window.clearInterval(intervalo);
+  }, [passandoFotos, temVariasFotos, fotos.length]);
+
+  function entrar(evento: PointerEvent<HTMLDivElement>) {
+    if (evento.pointerType !== "mouse") return;
+    if (!temVariasFotos || reduzirMovimento()) return;
+
+    setIndiceFoto(1);
+    setPassandoFotos(true);
+  }
 
   function mover(evento: PointerEvent<HTMLDivElement>) {
     if (evento.pointerType !== "mouse") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (reduzirMovimento()) return;
 
     const elemento = imagemRef.current;
     if (!elemento) return;
@@ -39,13 +81,16 @@ export function CartaoProduto({ produto }: Props) {
 
   function sair() {
     const elemento = imagemRef.current;
-    if (!elemento) return;
 
-    elemento.style.setProperty("--rx", "0deg");
-    elemento.style.setProperty("--ry", "0deg");
+    if (elemento) {
+      elemento.style.setProperty("--rx", "0deg");
+      elemento.style.setProperty("--ry", "0deg");
+    }
+
+    setPassandoFotos(false);
+    setIndiceFoto(0);
   }
 
-  const imagem = resolverImagem(produto.main_image);
   const logoMarca = resolverImagem(produto.brand?.logo);
   const mostrarLogo = Boolean(logoMarca) && !erroLogo;
 
@@ -66,11 +111,17 @@ export function CartaoProduto({ produto }: Props) {
   return (
     <Link
       to={`/produtos/${produto.slug}`}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-borda bg-fundo transition-[box-shadow,transform,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-marca hover:shadow-[0_0_0_2px_#f8ae02,0_0_0_7px_rgba(248,174,2,0.2),0_18px_30px_-14px_rgba(0,0,0,0.3)]"
+      className="group relative isolate flex h-full flex-col overflow-hidden rounded-2xl border border-transparent bg-fundo transition-[box-shadow,transform] duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_0_0_2px_#f8ae02,0_0_0_7px_rgba(248,174,2,0.2),0_18px_30px_-14px_rgba(0,0,0,0.3)]"
     >
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-10 rounded-2xl border border-borda transition-colors duration-300 group-hover:border-marca"
+      />
+
       <div className="p-2 pb-0">
         <div
           ref={imagemRef}
+          onPointerEnter={entrar}
           onPointerMove={mover}
           onPointerLeave={sair}
           style={{
@@ -79,13 +130,19 @@ export function CartaoProduto({ produto }: Props) {
           }}
           className="relative aspect-square overflow-hidden rounded-xl bg-superficie transition-transform duration-200 ease-out will-change-transform"
         >
-          {imagem ? (
-            <img
-              src={imagem}
-              alt={produto.name}
-              loading="lazy"
-              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-            />
+          {fotos.length > 0 ? (
+            fotos.map((foto, indice) => (
+              <img
+                key={foto}
+                src={foto}
+                alt={indice === 0 ? produto.name : ""}
+                loading="lazy"
+                decoding="async"
+                className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-500 group-hover:scale-105 ${
+                  indice === indiceFoto ? "opacity-100" : "opacity-0"
+                }`}
+              />
+            ))
           ) : (
             <div className="flex h-full items-center justify-center font-corpo text-sm text-texto-secundario">
               Sem imagem
@@ -110,14 +167,30 @@ export function CartaoProduto({ produto }: Props) {
           {mostrarLogo && produto.brand && (
             <span
               title={produto.brand.name}
-              className="pointer-events-none absolute bottom-2 left-2 hidden h-8 translate-y-1 items-center rounded-lg bg-white/95 px-2 opacity-0 shadow-sm ring-1 ring-marca transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 lg:flex"
+              className="pointer-events-none absolute right-2 top-2 hidden h-11 -translate-y-1 items-center rounded-xl bg-white px-3 opacity-0 shadow-md ring-2 ring-marca transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 lg:flex"
             >
               <img
                 src={logoMarca ?? ""}
                 alt={produto.brand.name}
                 onError={() => setErroLogo(true)}
-                className="h-5 max-w-[5rem] object-contain"
+                className="h-7 max-w-[6.5rem] object-contain"
               />
+            </span>
+          )}
+
+          {temVariasFotos && (
+            <span
+              aria-label={`${fotos.length} fotos`}
+              className="pointer-events-none absolute inset-x-0 bottom-2 mx-auto flex w-fit items-center gap-1 rounded-full bg-black/55 px-2 py-1.5"
+            >
+              {fotos.map((foto, indice) => (
+                <span
+                  key={foto}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    indice === indiceFoto ? "w-4 bg-marca" : "w-1.5 bg-white/80"
+                  }`}
+                />
+              ))}
             </span>
           )}
         </div>
