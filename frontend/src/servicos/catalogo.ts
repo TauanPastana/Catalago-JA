@@ -46,13 +46,17 @@ export async function buscarCategorias(comProdutos = true) {
   return data;
 }
 
-export async function buscarMarcas() {
-  const { data } = await api.get<Marca[]>("/marcas");
+export async function buscarMarcas(comProdutos = true) {
+  const { data } = await api.get<Marca[]>("/marcas", {
+    params: comProdutos ? { com_produtos: true } : {},
+  });
   return data;
 }
 
-export async function buscarTipos() {
-  const { data } = await api.get<TipoProduto[]>("/tipos");
+export async function buscarTipos(comProdutos = true) {
+  const { data } = await api.get<TipoProduto[]>("/tipos", {
+    params: comProdutos ? { com_produtos: true } : {},
+  });
   return data;
 }
 
