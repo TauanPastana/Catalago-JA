@@ -1,3 +1,10 @@
 {
-    "python-envs.defaultEnvManager": "ms-python.python:venv"
+    "python-envs.defaultEnvManager": "ms-python.python:venv",
+    "python.analysis.exclude": [
+        "**/loja/tests/**",
+        "**/__pycache__/**"
+    ],
+    "python.analysis.ignore": [
+        "**/loja/tests/**"
+    ]
 }

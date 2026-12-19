@@ -9,7 +9,7 @@ __pycache__/
 *.so
 
 #materias
-Blocos.pdf
+relatorios
 
 # Distribution / packaging
 .Python
